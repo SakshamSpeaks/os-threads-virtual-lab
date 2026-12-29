@@ -1,0 +1,57 @@
+[
+  {
+    "question": "Which of the following resources is PRIVATE to each POSIX thread rather than shared across the process?",
+    "options": [
+      "Global array A[] and global_sum variable",
+      "Stack and CPU registers (Program Counter, Stack Pointer, working registers)",
+      "Dynamically allocated heap memory from malloc()",
+      "Program machine code (text segment)"
+    ],
+    "answer": 1,
+    "explanation": "All threads inside a process share code, global data, and heap memory, whereas each thread must have its own private stack for local variables and its own CPU register values."
+  },
+  {
+    "question": "What is the primary purpose of calling pthread_join(tid, NULL) in the main thread?",
+    "options": [
+      "To allocate a new private stack and start a worker thread",
+      "To prevent two worker threads from reading the same array element",
+      "To block the calling thread until the target worker thread finishes execution",
+      "To move the process onto a faster CPU core"
+    ],
+    "answer": 2,
+    "explanation": "pthread_join suspends the calling thread (placing it in the WAITING state) until the specified thread terminates, ensuring its results are ready before main proceeds."
+  },
+  {
+    "question": "Why does an unprotected statement like global_sum = global_sum + A[i] cause a data race when threads interleave?",
+    "options": [
+      "Addition overflows 32-bit integers on multicore processors",
+      "It compiles into separate LOAD, ADD, and STORE steps that can overlap across threads and overwrite updates",
+      "POSIX threads cannot read global arrays at the same time",
+      "pthread_create resets global variables to zero"
+    ],
+    "answer": 1,
+    "explanation": "Because LOAD, ADD, and STORE are not executed as one indivisible atomic step, two threads can load the same old value of global_sum and overwrite each other's store."
+  },
+  {
+    "question": "On a single-core CPU (C = 1), how do four ready worker threads make progress?",
+    "options": [
+      "All four threads execute instructions at the exact same clock cycle",
+      "Only one thread ever runs until the entire program exits, and the others never run",
+      "The OS time-slices the single core among the threads via context switches (concurrency)",
+      "pthread_create fails when there are more threads than CPU cores"
+    ],
+    "answer": 2,
+    "explanation": "A single CPU core executes one thread at any instant and switches rapidly among ready threads using time quanta, providing concurrency rather than physical parallelism."
+  },
+  {
+    "question": "If a multithreaded program takes T1 = 60 ms on 1 core and TC = 20 ms on 4 cores, what is the speedup S?",
+    "options": [
+      "3.00x",
+      "4.00x",
+      "0.33x",
+      "40.0x"
+    ],
+    "answer": 0,
+    "explanation": "Speedup is defined as S = T1 / TC = 60 ms / 20 ms = 3.00x."
+  }
+]

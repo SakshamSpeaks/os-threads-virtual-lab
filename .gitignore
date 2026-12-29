@@ -1,0 +1,14 @@
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# Vercel local state
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

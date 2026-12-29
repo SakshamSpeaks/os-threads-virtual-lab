@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threads and Multithreaded Execution — Operating Systems Virtual Laboratory</title>
+  <link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="vl-topbar">
+    <div class="vl-topbar-left">
+      <button id="menuBtn" class="vl-menu-btn" type="button" aria-label="Toggle Navigation">
+        <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">
+          <line x1="1" y1="2" x2="21" y2="2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="1" y1="8" x2="21" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="1" y1="14" x2="21" y2="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <a class="vl-brand" href="index.html" aria-label="Virtual Labs Home">
+        <!-- Official Virtual Labs Flask-Gear-Laptop Vector Logo -->
+        <svg class="vl-logo-svg" viewBox="0 0 185 68" aria-hidden="true">
+          <!-- Laptop Screen Frame behind Flask -->
+          <rect x="11" y="19" width="46" height="27" rx="2.5" fill="none" stroke="#1898b8" stroke-width="2.4"/>
+          <!-- Laptop Base Tray -->
+          <path d="M5,48 L63,48 C64.5,48 65,51.5 62,52 L6,52 C3,51.5 3.5,48 5,48 Z" fill="#1898b8"/>
+          <rect x="29" y="48.8" width="10" height="1.5" rx="0.7" fill="#ffffff"/>
+          <!-- White Mask behind Flask Neck breaking Top of Laptop Frame -->
+          <rect x="24" y="15" width="20" height="8" fill="#ffffff"/>
+          <!-- Green Erlenmeyer Flask -->
+          <path d="M27,5 L41,5 C42,5 42,7.5 40.5,7.5 L39,7.5 L39,14.5 L51,37 C52.8,40.4 50.8,43.5 47,43.5 L21,43.5 C17.2,43.5 15.2,40.4 17,37 L29,14.5 L29,7.5 L27.5,7.5 C26,7.5 26,5 27,5 Z" fill="#7bc143"/>
+          <!-- White Gear / Cog Detail inside Left of Flask -->
+          <circle cx="27.5" cy="33.5" r="5.2" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-dasharray="2.3 1.5"/>
+          <circle cx="27.5" cy="33.5" r="2.3" fill="#ffffff"/>
+          <!-- White Flask Shine Highlight -->
+          <path d="M39.5,22 L46,35 C46.8,36.8 45.8,38.5 43.8,38.5 L39.5,38.5 C42,35 41.8,28 39.5,22 Z" fill="#ffffff" opacity="0.88"/>
+          <!-- Small Bubbles above Flask -->
+          <circle cx="32" cy="2.6" r="1.3" fill="#7bc143"/>
+          <circle cx="36.5" cy="1.8" r="1" fill="#1898b8"/>
+          <!-- Virtual Labs Wordmark -->
+          <text x="72" y="25" font-family="Segoe UI, Arial, sans-serif" font-size="22.5" font-weight="700" fill="#17375e" letter-spacing="-0.3">Virtual</text>
+          <text x="88" y="47" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="300" fill="#8cc63f" letter-spacing="0.2">Labs</text>
+          <!-- Divider Rule & Tagline -->
+          <line x1="6" y1="56" x2="176" y2="56" stroke="#c8c8c8" stroke-width="0.9"/>
+          <text x="91" y="65" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="500" fill="#555555">An MoE Govt of India Initiative</text>
+        </svg>
+      </a>
+    </div>
+
+    <span class="vl-top-title">Threads and Multithreaded Execution</span>
+
+    <div class="vl-topbar-right">
+      <div class="vl-stars" id="ratingStars" aria-label="Rate this experiment">
+        <button type="button" class="vl-star-btn" data-val="1" aria-label="1 star">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.3"/></svg>
+        </button>
+        <button type="button" class="vl-star-btn" data-val="2" aria-label="2 stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.3"/></svg>
+        </button>
+        <button type="button" class="vl-star-btn" data-val="3" aria-label="3 stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.3"/></svg>
+        </button>
+        <button type="button" class="vl-star-btn" data-val="4" aria-label="4 stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.3"/></svg>
+        </button>
+        <button type="button" class="vl-star-btn" data-val="5" aria-label="5 stars">
+          <svg viewBox="0 0 24 24"><polygon points="12,2 15.1,8.3 22,9.3 17,14.1 18.2,21 12,17.7 5.8,21 7,14.1 2,9.3 8.9,8.3"/></svg>
+        </button>
+      </div>
+      <button type="button" class="vl-pill-btn" id="rateMeBtn">Rate Me</button>
+      <button type="button" class="vl-pill-btn" id="reportBugBtn">Report a Bug</button>
+    </div>
+  </header>
+
+  <!-- Breadcrumb -->
+  <nav class="vl-breadcrumb" aria-label="Breadcrumb">
+    <a href="index.html">Computer Science and Engineering</a>
+    <span class="sep-chevron" aria-hidden="true">
+      <svg width="10" height="16" viewBox="0 0 10 16"><polyline points="2,2 8,8 2,14" fill="none" stroke="#2476b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <a href="index.html">Operating Systems Virtual Laboratory</a>
+    <span class="sep-chevron" aria-hidden="true">
+      <svg width="10" height="16" viewBox="0 0 10 16"><polyline points="2,2 8,8 2,14" fill="none" stroke="#2476b6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>Experiments</span>
+  </nav>
+
+  <!-- Drawer Backdrop for Full-Window Simulation -->
+  <div class="vl-drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Full-Width Two-Column Main Shell -->
+  <div class="vl-layout">
+    <aside class="vl-sidebar" id="sidebar">
+      <ul class="vl-nav-list">
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link active" data-tab="aim">Aim</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="theory">Theory</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="pretest">Pretest</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="procedure">Procedure</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="simulation">Simulation</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="posttest">Posttest</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="references">References</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="contributors">Contributors</button></li>
+        <li class="vl-nav-item"><button type="button" class="vl-nav-link" data-tab="feedback">Feedback</button></li>
+      </ul>
+    </aside>
+
+    <main class="vl-content">
+      <!-- Centered Experiment Title inside Right Content Column (Aligned with Top of Sidebar) -->
+      <div class="vl-exp-title-wrap">
+        <h2>Threads and Multithreaded Execution</h2>
+      </div>
+
+      <!-- 1. Aim -->
+      <section class="vl-tab-pane active" id="tab-aim">
+        <h3 class="vl-sec-title">Aim</h3>
+        <p>
+          To demonstrate POSIX thread creation (pthread_create) and joining (pthread_join) on a parallel array summation workload, visualize shared memory versus private stacks and registers, explore shared-variable race conditions through manual instruction interleaving, and compare single-core concurrency against multicore parallel execution using an explicit timing model.
+        </p>
+      </section>
+
+      <!-- 2. Theory -->
+      <section class="vl-tab-pane" id="tab-theory">
+        <h3>1. What is a Thread?</h3>
+        <p>
+          A process is a running program with its own memory. Every C program starts with one main thread. That main thread can create helper threads inside the same process so different parts of a task can run together. Think of a process as a kitchen and threads as chefs working in that kitchen: all chefs share the same ingredients on the counter, while each chef keeps track of their own current step.
+        </p>
+
+        <h3>2. Shared Memory vs. Private Thread Memory</h3>
+        <p>
+          In POSIX threads (pthreads), memory is divided into parts that every thread shares and parts that belong privately to each individual thread:
+        </p>
+
+        <table class="vl-table">
+          <thead>
+            <tr>
+              <th>Memory Part</th>
+              <th>Shared or Private?</th>
+              <th>What It Stores in Array Summation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Code</td>
+              <td>Shared by all threads</td>
+              <td>Program functions: main() and worker_sum()</td>
+            </tr>
+            <tr>
+              <td>Global Data</td>
+              <td>Shared by all threads</td>
+              <td>Input array A[] and shared variable global_sum</td>
+            </tr>
+            <tr>
+              <td>Heap</td>
+              <td>Shared by all threads</td>
+              <td>Dynamically allocated results[] array for partial thread sums</td>
+            </tr>
+            <tr>
+              <td>Stack</td>
+              <td>Private to each thread</td>
+              <td>Each thread's assigned slice [start..end] and private variable my_sum</td>
+            </tr>
+            <tr>
+              <td>Registers</td>
+              <td>Private to each thread</td>
+              <td>Each thread's current step and temporary CPU register value</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <figure class="vl-figure">
+          <img src="experiment/images/process-thread-memory.png" alt="Shared Code, Global Data, and Heap versus Private Stacks and Registers">
+          <figcaption>Figure 1: All threads share Code, Global Data, and Heap, while each thread has its own private Stack and Registers.</figcaption>
+        </figure>
+
+        <h3>3. Thread Creation (pthread_create) and Joining (pthread_join)</h3>
+        <ul>
+          <li>pthread_create starts a new worker thread and moves it from NEW to READY so a CPU core can run it (RUNNING).</li>
+          <li>pthread_join makes Main wait (WAITING) until the worker thread finishes its work (DONE).</li>
+        </ul>
+        <p>
+          If Main skips pthread_join, Main finishes and closes the whole program before the worker threads finish adding their numbers, resulting in a wrong, incomplete sum.
+        </p>
+
+        <table class="vl-table">
+          <thead>
+            <tr>
+              <th>Thread State</th>
+              <th>Simple Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>NEW</td>
+              <td>Thread has not been created by pthread_create yet</td>
+            </tr>
+            <tr>
+              <td>READY</td>
+              <td>Thread is ready and waiting for a free CPU core</td>
+            </tr>
+            <tr>
+              <td>RUNNING</td>
+              <td>Thread is currently executing on a CPU core</td>
+            </tr>
+            <tr>
+              <td>WAITING</td>
+              <td>Main thread is paused inside pthread_join waiting for a worker to finish</td>
+            </tr>
+            <tr>
+              <td>TERMINATED (DONE)</td>
+              <td>Thread has completed all of its steps and can be collected by pthread_join</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>4. Array Summation and Shared-Variable Data Races</h3>
+        <p>
+          When an array of N numbers is divided equally among T worker threads, each thread adds k numbers:
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-row">
+            <div class="eq-math">
+              <i>k</i> =
+              <span class="frac"><span class="frac-num"><i>N</i></span><span class="frac-den"><i>T</i></span></span>
+            </div>
+            <div class="eq-num">(1)</div>
+          </div>
+          <small>where <i>N</i> is the number of items in Array A and <i>T</i> is the number of worker threads.</small>
+        </div>
+
+        <p>
+          If threads directly update a single shared variable (global_sum = global_sum + 10), the CPU performs two separate steps: (1) Read global_sum into the thread's private Register, and (2) Add 10 and Write the result back to global_sum. If Thread T1 and Thread T2 both read 0 at the same time, both write back 10, so the total becomes 10 instead of 20. One +10 addition is overwritten and lost. This bug is called a shared-variable data race.
+        </p>
+        <p>
+          The simple, safe fix is for each thread to add its slice inside its own private Stack variable (storing its partial result in its own Heap slot) and let Main combine the partial results after pthread_join. The exact same rule applies to a parallel counter (counter++), where each thread adds +1 per step instead of +10.
+        </p>
+
+        <h3>5. Single-Core vs. Multicore Execution and Speedup</h3>
+        <p>
+          On 1 CPU core, only one thread can run at any millisecond, so threads take turns (concurrency). On multiple CPU cores, multiple threads run at the exact same millisecond on separate cores (parallelism), finishing the job faster.
+        </p>
+
+        <div class="vl-fig-row">
+          <figure>
+            <img src="experiment/images/race-condition.png" alt="Shared-Variable Race Condition">
+            <figcaption>Figure 2(a): Two threads reading the same old global_sum cause a lost update.</figcaption>
+          </figure>
+          <figure>
+            <img src="experiment/images/single-vs-multicore.png" alt="Single-Core vs Multicore Timeline">
+            <figcaption>Figure 2(b): Single-core time-slicing compared with 2-core parallel execution.</figcaption>
+          </figure>
+          <figure>
+            <img src="experiment/images/speedup-curve.png" alt="Speedup vs CPU Cores">
+            <figcaption>Figure 2(c): Speedup increases with more cores up to the serial create/join limit.</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          Using our explicit timing model (1 ms per pthread_create, 2 ms per array item, and 1 ms per pthread_join), single-core execution time is:
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-row">
+            <div class="eq-math">
+              <i>T</i><sub>1</sub> = <i>T</i><sub>create</sub> + <i>T</i><sub>work</sub> + <i>T</i><sub>join</sub>
+            </div>
+            <div class="eq-num">(2)</div>
+          </div>
+          <small>where <i>T</i><sub>1</sub> is the total time on 1 CPU core when all creation, array summation work, and joining happen on one core.</small>
+        </div>
+
+        <p>
+          When running on <i>C</i> CPU cores in time <i>T<sub>C</sub></i>, the Estimated Speedup <i>S</i> is:
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-row">
+            <div class="eq-math">
+              <i>S</i> =
+              <span class="frac"><span class="frac-num"><i>T</i><sub>1</sub></span><span class="frac-den"><i>T<sub>C</sub></i></span></span>
+            </div>
+            <div class="eq-num">(3)</div>
+          </div>
+          <small>where <i>T</i><sub>1</sub> is single-core execution time (ms) and <i>T<sub>C</sub></i> is multicore execution time (ms) on <i>C</i> cores.</small>
+        </div>
+      </section>
+
+      <!-- 3. Pretest -->
+      <section class="vl-tab-pane" id="tab-pretest">
+        <h3 class="vl-sec-title">Pretest</h3>
+        <div id="pretestContainer"></div>
+      </section>
+
+      <!-- 4. Procedure -->
+      <section class="vl-tab-pane" id="tab-procedure">
+        <h3 class="vl-sec-title">Procedure</h3>
+        <ol>
+          <li>Open the Simulation tab with the default settings (Array Sum, Threads = 2, Cores = 2, Items = 8, Safe (Private), pthread_join = ON) and click Run. Use the Speed slider or Pause button anytime, and check Result = 80 / 80.</li>
+          <li>Set Threads to 4 and run with Cores = 1, 2, 3, and 4. Check Timeline, State Trace, and 1-Core vs Multicore to compare 1-Core (T1), Multicore (TC), and Speedup.</li>
+          <li>Change Update Mode to Unsafe (Race) and click Run to see red race dots on Timeline and lost values in Result.</li>
+          <li>Change Interleaving to Manual (keeping Unsafe (Race)). Click Main: create(T1) and Main: create(T2), click T1: Read and T2: Read (both read 0), then click T1: Write and T2: Write to trigger a lost update, and click Finish.</li>
+          <li>Change pthread_join to OFF (Skip) and click Run to see Main exit early before workers finish. Optionally switch Type to Counter (counter++) to repeat with +1 increments.</li>
+        </ol>
+
+        <table class="vl-table">
+          <thead>
+            <tr>
+              <th>Control</th>
+              <th>Values to Try</th>
+              <th>What to Observe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Workload Type</td>
+              <td>Array Sum (+10) vs. Counter (counter++)</td>
+              <td>Expected 80 (+10 per item) versus Expected 8 (+1 per step)</td>
+            </tr>
+            <tr>
+              <td>Threads &amp; Cores</td>
+              <td>1, 2, 3, 4</td>
+              <td>1-Core (T1) vs. Multicore (TC) and Speedup = T1 / TC</td>
+            </tr>
+            <tr>
+              <td>Update Mode</td>
+              <td>Safe (Private) vs. Unsafe (Race)</td>
+              <td>Exact result from private Stacks versus lost updates on shared memory</td>
+            </tr>
+            <tr>
+              <td>pthread_join</td>
+              <td>ON (Wait) vs. OFF (Skip)</td>
+              <td>Main waiting in WAIT state versus early exit with incomplete result</td>
+            </tr>
+            <tr>
+              <td>Interleaving, Speed &amp; Pause</td>
+              <td>Auto (Speed / Pause) vs. Manual</td>
+              <td>Slowing or pausing live execution versus manually stepping each thread</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 5. Simulation -->
+      <section class="vl-tab-pane" id="tab-simulation">
+        <iframe id="simFrame" class="vl-sim-frame" title="Threads and Multithreaded Execution Simulation" data-src="experiment/simulation/index.html"></iframe>
+      </section>
+
+      <!-- 6. Posttest -->
+      <section class="vl-tab-pane" id="tab-posttest">
+        <h3 class="vl-sec-title">Posttest</h3>
+        <div id="posttestContainer"></div>
+      </section>
+
+      <!-- 7. References -->
+      <section class="vl-tab-pane" id="tab-references">
+        <h3 class="vl-sec-title">References</h3>
+        <ol>
+          <li>Abraham Silberschatz, Peter B. Galvin, and Greg Gagne, Operating System Concepts, 10th Edition, Wiley, 2018 (Chapter 4: Threads and Concurrency; Chapter 6: Synchronization Tools).</li>
+          <li>Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau, Operating Systems: Three Easy Pieces (OSTEP), Arpaci-Dusseau Books, 2018 (Chapters 26–28: Concurrency, Thread API, and Locks).</li>
+          <li>IEEE Std 1003.1-2017 (POSIX.1), Standard for Information Technology — Portable Operating System Interface (POSIX) System Interfaces: &lt;pthread.h&gt;.</li>
+          <li>David R. Butenhof, Programming with POSIX Threads, Addison-Wesley Professional, 1997.</li>
+          <li>Gene M. Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities," AFIPS Spring Joint Computer Conference, pp. 483–485, 1967.</li>
+        </ol>
+      </section>
+
+      <!-- 8. Contributors -->
+      <section class="vl-tab-pane" id="tab-contributors">
+        <h3 class="contrib-heading">Subject Matter Experts</h3>
+        <table class="contrib-table">
+          <thead>
+            <tr>
+              <th>SNo.</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Institute</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Dr. V. Prem Prakasha</td>
+              <td><a href="mailto:vpremprakash@dei.ac.in">vpremprakash@dei.ac.in</a></td>
+              <td>Dayalbagh Educational Institute</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="contrib-heading">Developers</h3>
+        <table class="contrib-table">
+          <thead>
+            <tr>
+              <th>SNo.</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Institute</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Saksham Yadav</td>
+              <td><a href="mailto:sakshamy469@gmail.com">sakshamy469@gmail.com</a></td>
+              <td>Dayalbagh Educational Institute</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 9. Feedback -->
+      <section class="vl-tab-pane" id="tab-feedback">
+        <h3 class="fb-heading">Feedback</h3>
+        <p><strong>Dear User,</strong></p>
+        <p>
+          Thanks for using Virtual Labs. Your opinion is valuable to us. To help us improve, we'd like to ask you a few questions about your experience. It will only take 3 minutes, and your answers will help us make Virtual Labs better for you and other users.
+        </p>
+        <a class="fb-btn" href="https://feedback.vlabs.ac.in/" target="_blank" rel="noopener noreferrer">Share Your Experience</a>
+        <p>
+          Thanks for your time !<br>
+          The Virtual Labs Team
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="vl-modal-overlay" id="modalOverlay">
+    <div class="vl-modal">
+      <h4 id="modalTitle">Rate This Experiment</h4>
+      <p id="modalDesc" style="margin:0 0 10px;font-size:13.5px;color:#444444;">Share your feedback below.</p>
+      <textarea id="modalInput" rows="3" placeholder="Enter comments or bug details..."></textarea>
+      <div class="vl-modal-actions">
+        <button type="button" class="vl-btn vl-btn-outline" id="modalCancel">Close</button>
+        <button type="button" class="vl-btn" id="modalSubmit">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Dark Footer -->
+  <footer class="vl-footer">
+    <div class="vl-footer-grid">
+      <div>
+        <div class="vl-footer-head">Community Links</div>
+        <ul>
+          <li><a href="https://www.sakshat.ac.in/" target="_blank" rel="noopener noreferrer">Sakshat Portal</a></li>
+          <li><a href="https://outreach.vlabs.ac.in/" target="_blank" rel="noopener noreferrer">Outreach Portal</a></li>
+          <li><a href="https://www.vlab.co.in/faq" target="_blank" rel="noopener noreferrer">FAQ: Virtual Labs</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="vl-footer-head">Contact Us</div>
+        <ul>
+          <li>Phone: General Information: 011-26582050</li>
+          <li>Email: <a href="mailto:support@vlabs.ac.in">support@vlabs.ac.in</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="vl-footer-head">Follow Us</div>
+        <div class="vl-social-row">
+          <a class="vl-social-circle vl-soc-tw" href="https://x.com/TheVirtualLabs" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+              <path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.3 4.3 0 0 0 1.88-2.37 8.59 8.59 0 0 1-2.72 1.04 4.28 4.28 0 0 0-7.29 3.9A12.14 12.14 0 0 1 3.15 4.8a4.28 4.28 0 0 0 1.32 5.71 4.24 4.24 0 0 1-1.94-.54v.05a4.28 4.28 0 0 0 3.43 4.2 4.3 4.3 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.97A8.6 8.6 0 0 1 2 19.04a12.13 12.13 0 0 0 6.56 1.92c7.88 0 12.2-6.53 12.2-12.2 0-.19 0-.37-.01-.56A8.7 8.7 0 0 0 22.46 6z"/>
+            </svg>
+          </a>
+          <a class="vl-social-circle vl-soc-fb" href="https://www.facebook.com/vlab.co.in" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+              <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+            </svg>
+          </a>
+          <a class="vl-social-circle vl-soc-yt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+              <path d="M21.8 8.001a2.75 2.75 0 0 0-1.94-1.95C18.15 5.6 12 5.6 12 5.6s-6.15 0-7.86.45A2.75 2.75 0 0 0 2.2 8C1.75 9.72 1.75 12 1.75 12s0 2.28.45 4a2.75 2.75 0 0 0 1.94 1.95c1.71.45 7.86.45 7.86.45s6.15 0 7.86-.45A2.75 2.75 0 0 0 21.8 16c.45-1.72.45-4 .45-4s0-2.28-.45-4zM10 15V9l5.2 3-5.2 3z"/>
+            </svg>
+          </a>
+          <a class="vl-social-circle vl-soc-in" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+              <path d="M6.94 8.5H3.56V20h3.38V8.5zM5.25 3.5a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94zM20.44 13.4c0-3.27-1.75-4.8-4.08-4.8-1.88 0-2.72 1.03-3.19 1.76V8.5H9.79c.04 1.01 0 11.5 0 11.5h3.38v-6.42c0-.34.03-.69.13-.93.27-.69.89-1.4 1.93-1.4 1.36 0 1.9 1.04 1.9 2.56V20h3.38v-6.6z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="vl-footer-copy">
+      <a href="https://www.gnu.org/licenses/agpl-3.0.en.html" target="_blank" rel="noopener noreferrer">AGPL 3.0</a> &amp; <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons (CC BY-NC-SA 4.0)</a>
+    </div>
+  </footer>
+
+  <script src="assets/exp.js"></script>
+</body>
+</html>

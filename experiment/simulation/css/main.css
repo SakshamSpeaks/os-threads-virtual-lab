@@ -1,0 +1,490 @@
+/* DEI Virtual Labs Simulation — Minimal-Color Neutral + Blue Palette, Zero-Gap Left Panel */
+:root {
+  --blue: #2c88c9;
+  --blue-d: #235b8a;
+  --blue-l: #f2f7fb;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #d5dde5;
+  --bg: #f1f5f9;
+  --err-bg: #fef2f2;
+  --err-border: #dc2626;
+  --err-fg: #b91c1c;
+  --ok-fg: #15803d;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+  font-size: 13px;
+}
+
+.sim-shell {
+  display: grid;
+  grid-template-columns: 274px 1fr;
+  width: 100%;
+  height: 100vh;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* Left Controls Column — Cards Grow Evenly to Eliminate Empty Space */
+.ctrl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ctrl-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: clamp(8px, 1.3vh, 13px) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vh, 10px);
+}
+
+.ctrl-card.card-grow {
+  flex: 1;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue-d);
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+}
+
+.field label span {
+  color: var(--blue-d);
+  font-weight: 700;
+}
+
+.field input[type="range"] {
+  width: 100%;
+  margin: 1px 0 0;
+  accent-color: var(--blue-d);
+  cursor: pointer;
+  height: 17px;
+}
+
+.field select {
+  width: 100%;
+  height: clamp(26px, 3.3vh, 31px);
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background-color: #ffffff;
+  color: var(--text);
+  font-size: 12px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+/* Manual Step Sub-Box */
+.manual-box {
+  background-color: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manual-box.hidden {
+  display: none;
+}
+
+.manual-lbl {
+  font-size: 10.8px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.manual-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.m-step-btn {
+  width: 100%;
+  text-align: center;
+  background-color: var(--blue);
+  color: #ffffff;
+  border: 1px solid var(--blue-d);
+  border-radius: 3px;
+  padding: 4px 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-step-btn:hover:not(:disabled) {
+  background-color: var(--blue-d);
+}
+
+.m-step-btn:disabled {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Action Buttons Row (Run | Pause | Reset) */
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.btn-primary,
+.btn-secondary {
+  height: clamp(29px, 3.7vh, 34px);
+  border-radius: 3px;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--blue);
+  color: #ffffff;
+  border: 1px solid var(--blue-d);
+}
+
+.btn-primary:hover {
+  background-color: var(--blue-d);
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #94a3b8;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: var(--blue-d);
+  color: var(--blue-d);
+}
+
+.btn-secondary:disabled {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.btn-secondary.paused {
+  background-color: var(--blue-l);
+  border-color: var(--blue);
+  color: var(--blue-d);
+}
+
+/* Right Workspace: Full-Width Top Box + 2 Bottom Boxes */
+.work-grid {
+  display: grid;
+  grid-template-columns: 1.28fr 0.92fr;
+  grid-template-rows: 1.16fr 0.84fr;
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.panel {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-top {
+  grid-column: 1 / -1;
+}
+
+.panel-hdr {
+  height: 31px;
+  flex-shrink: 0;
+  background-color: #eef6fc;
+  border-bottom: 1px solid var(--border);
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue-d);
+}
+
+.panel-hdr-tabs {
+  padding: 0 6px;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.plot-tab {
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  height: 100%;
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+
+.plot-tab:hover,
+.plot-tab.active {
+  color: var(--blue-d);
+  border-bottom-color: var(--blue);
+  background-color: #ffffff;
+  font-weight: 700;
+}
+
+/* Combined Top Panel: Left Diagram + Right Live Step-by-Step Explanation */
+.top-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.32fr 0.95fr;
+  gap: 10px;
+  padding: 8px;
+}
+
+.svg-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+#archSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.explain-side {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.meter-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+}
+
+.meter-box.ok .m-val {
+  color: var(--ok-fg);
+}
+
+.meter-box.err {
+  background-color: var(--err-bg);
+  border-color: var(--err-border);
+}
+
+.meter-box.err .m-val {
+  color: var(--err-fg);
+}
+
+.m-lbl {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.m-val {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.live-explain {
+  flex: 1;
+  min-height: 0;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 7px;
+  overflow-y: auto;
+  font-size: clamp(12px, 1.45vh, 13.2px);
+  line-height: 1.48;
+}
+
+.exp-step-hdr {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-d);
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 4px;
+}
+
+.exp-step-hdr.race {
+  color: var(--err-fg);
+}
+
+.exp-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Bottom-Left Canvas */
+.fit {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  padding: 4px;
+}
+
+#plotCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Bottom-Right Clean Neutral Results */
+.results-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.res-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.res-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 6px 9px;
+  display: flex;
+  flex-direction: column;
+}
+
+.res-card.ok .rc-val {
+  color: var(--ok-fg);
+}
+
+.res-card.err {
+  background-color: var(--err-bg);
+  border-color: var(--err-border);
+}
+
+.res-card.err .rc-val {
+  color: var(--err-fg);
+}
+
+.rc-lbl {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rc-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.calc-steps {
+  flex: 1;
+  min-height: 0;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.calc-line {
+  margin-bottom: 3px;
+}

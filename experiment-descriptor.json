@@ -1,0 +1,24 @@
+{
+  "title": "Threads and Multithreaded Execution",
+  "slug": "threads-multithreaded-execution",
+  "discipline": "Computer Science and Engineering",
+  "lab": "Operating Systems Lab",
+  "version": "3.0",
+  "sections": [
+    { "id": "aim", "title": "Aim", "source": "aim.md" },
+    { "id": "theory", "title": "Theory", "source": "theory.md" },
+    { "id": "pretest", "title": "Pretest", "source": "pretest.json" },
+    { "id": "procedure", "title": "Procedure", "source": "procedure.md" },
+    { "id": "simulation", "title": "Simulation", "source": "simulation/index.html" },
+    { "id": "posttest", "title": "Posttest", "source": "posttest.json" },
+    { "id": "references", "title": "References", "source": "references.md" },
+    { "id": "contributors", "title": "Contributors", "source": "contributors.md" },
+    { "id": "feedback", "title": "Feedback", "source": "feedback.md" }
+  ],
+  "assets": [
+    "images/process-thread-memory.png",
+    "images/race-condition.png",
+    "images/single-vs-multicore.png",
+    "images/speedup-curve.png"
+  ]
+}

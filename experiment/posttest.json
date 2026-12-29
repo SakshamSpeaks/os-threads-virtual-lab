@@ -1,0 +1,57 @@
+[
+  {
+    "question": "In Manual Interleaving mode with shared sum initially 0, T1 executes Read (reads 0) and T2 also executes Read (reads 0). Next, T1 writes +10, and then T2 writes +10. What is the final value of the shared sum?",
+    "options": [
+      "20 (no update is lost)",
+      "10 (one +10 update is overwritten and lost)",
+      "0 (both writes fail)",
+      "30 (values are added twice)"
+    ],
+    "answer": 1,
+    "explanation": "Because T2 read stale 0 into its private Register before T1 wrote 10, T2 computes 0 + 10 and writes 10 over T1's 10, losing +10."
+  },
+  {
+    "question": "What happens when pthread_join is set to OFF (Skip)?",
+    "options": [
+      "Worker threads finish faster and produce the exact result",
+      "Main exits right after creating the threads before workers finish, terminating the process with an incomplete result",
+      "Shared-variable data races are automatically prevented",
+      "All threads are forced onto Core 1 only"
+    ],
+    "answer": 1,
+    "explanation": "Returning from main() without pthread_join terminates the entire POSIX process immediately while worker threads still have unfinished work."
+  },
+  {
+    "question": "Why does Update Mode = Safe (Private) always produce the exact result without any data race?",
+    "options": [
+      "Each thread updates its own private Stack variable and writes to its own Heap slot, and Main combines them only after pthread_join",
+      "POSIX forbids multiple cores from running at the same time in Safe mode",
+      "Threads do not read Global Data in Safe mode",
+      "CPU Registers are shared across all threads in Safe mode"
+    ],
+    "answer": 0,
+    "explanation": "Because each worker accumulates in its private Stack and disjoint Heap slot, threads never overwrite each other in parallel, and Main safely totals the results during pthread_join."
+  },
+  {
+    "question": "In the simulation timing model (create = 1 ms, each item = 2 ms, join = 1 ms), 2 threads summing 8 items take T1 = 20 ms on 1 Core and TC = 11 ms on 2 Cores. What is the Estimated Speedup?",
+    "options": [
+      "0.55x",
+      "1.82x",
+      "2.00x",
+      "9.00x"
+    ],
+    "answer": 1,
+    "explanation": "T1 = 2 + 16 + 2 = 20 ms. Estimated Speedup S = T1 / TC = 20 ms / 11 ms = 1.82x."
+  },
+  {
+    "question": "When Threads is set to 2 and Cores is increased from 2 to 4, why does the execution time stay at 11 ms?",
+    "options": [
+      "Only 2 worker threads exist to do the work (while Main waits in pthread_join), so Cores 3 and 4 remain Idle",
+      "4-core CPUs run at half the clock speed of 2-core CPUs",
+      "pthread_join fails when there are more cores than threads",
+      "Global Data cannot be read by more than 2 cores"
+    ],
+    "answer": 0,
+    "explanation": "With only 2 worker threads and Main blocked in WAITING inside pthread_join, at most 2 cores have runnable threads simultaneously, leaving extra cores idle."
+  }
+]

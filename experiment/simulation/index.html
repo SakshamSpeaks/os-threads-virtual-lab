@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Threads and Multithreaded Execution — Simulation</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div class="sim-shell">
+    <!-- Left Controls Column -->
+    <aside class="ctrl-col" aria-label="Simulation Controls">
+      <div class="ctrl-card card-grow">
+        <div class="card-title">Workload</div>
+        <div class="field">
+          <label for="workloadSelect">Type</label>
+          <select id="workloadSelect">
+            <option value="array" selected>Array Sum (+10)</option>
+            <option value="counter">Counter (counter++)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="threadsSlider">Threads: <span id="threadsVal">2</span></label>
+          <input type="range" id="threadsSlider" min="1" max="4" step="1" value="2">
+        </div>
+        <div class="field">
+          <label for="coresSlider">Cores: <span id="coresVal">2</span></label>
+          <input type="range" id="coresSlider" min="1" max="4" step="1" value="2">
+        </div>
+        <div class="field">
+          <label for="arraySlider"><b id="workSizeLbl" style="font-weight:600;">Items:</b> <span id="arrayVal">8</span></label>
+          <input type="range" id="arraySlider" min="4" max="16" step="4" value="8">
+        </div>
+      </div>
+
+      <div class="ctrl-card card-grow">
+        <div class="card-title">Thread Behavior</div>
+        <div class="field">
+          <label for="syncSelect">Update Mode</label>
+          <select id="syncSelect">
+            <option value="safe" selected>Safe (Private)</option>
+            <option value="race">Unsafe (Race)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="joinSelect">pthread_join</label>
+          <select id="joinSelect">
+            <option value="on" selected>ON (Wait)</option>
+            <option value="off">OFF (Skip)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="schedSelect">Interleaving</label>
+          <select id="schedSelect">
+            <option value="auto" selected>Auto</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+
+        <div class="manual-box hidden" id="manualBox">
+          <div class="manual-lbl">Step Thread:</div>
+          <div class="manual-btns" id="manualBtns"></div>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="card-title">Controls</div>
+        <div class="field">
+          <label for="speedSlider">Speed: <span id="speedVal">Slow</span></label>
+          <input type="range" id="speedSlider" min="1" max="4" step="1" value="2">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="runBtn">Run</button>
+          <button type="button" class="btn-secondary" id="pauseBtn" disabled>Pause</button>
+          <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace -->
+    <main class="work-grid">
+      <section class="panel panel-top">
+        <div class="panel-hdr">
+          <span>Process Memory, Threads &amp; CPU Cores</span>
+        </div>
+        <div class="top-split">
+          <div class="svg-wrap">
+            <svg id="archSvg" viewBox="0 0 580 280" preserveAspectRatio="xMidYMid meet" aria-label="Thread Memory and CPU Cores Diagram"></svg>
+          </div>
+
+          <div class="explain-side">
+            <div class="meter-row">
+              <div class="meter-box">
+                <span class="m-lbl">Time</span>
+                <span class="m-val" id="mTime">0 ms</span>
+              </div>
+              <div class="meter-box">
+                <span class="m-lbl">Expected</span>
+                <span class="m-val" id="mExpected">80</span>
+              </div>
+              <div class="meter-box" id="mComputedBox">
+                <span class="m-lbl">Result</span>
+                <span class="m-val" id="mComputed">0</span>
+              </div>
+              <div class="meter-box" id="mRaceBox">
+                <span class="m-lbl">Lost</span>
+                <span class="m-val" id="mRaces">0</span>
+              </div>
+            </div>
+
+            <div class="live-explain" id="liveExplain"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom-Left: 3 Plot Tabs -->
+      <section class="panel">
+        <div class="panel-hdr panel-hdr-tabs">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="plot-tab active" data-plot="timeline">Timeline</button>
+            <button type="button" class="plot-tab" data-plot="states">State Trace</button>
+            <button type="button" class="plot-tab" data-plot="compare">1-Core vs Multicore</button>
+          </div>
+        </div>
+        <div class="fit">
+          <canvas id="plotCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Bottom-Right: Results -->
+      <section class="panel">
+        <div class="panel-hdr">
+          <span>Results</span>
+        </div>
+        <div class="results-body">
+          <div class="res-cards">
+            <div class="res-card" id="resCompCard">
+              <span class="rc-lbl">Result</span>
+              <span class="rc-val" id="resComputed">--</span>
+            </div>
+            <div class="res-card">
+              <span class="rc-lbl">Speedup</span>
+              <span class="rc-val" id="resSpeedup">--</span>
+            </div>
+            <div class="res-card">
+              <span class="rc-lbl">1-Core (T1)</span>
+              <span class="rc-val" id="resT1">--</span>
+            </div>
+            <div class="res-card">
+              <span class="rc-lbl" id="resMultiLbl">2-Core (TC)</span>
+              <span class="rc-val" id="resTC">--</span>
+            </div>
+          </div>
+          <div class="calc-steps" id="calcSteps">
+            Click Run to calculate results and speedup.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/model.js"></script>
+  <script src="js/plot.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
